@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!--
+  sleep.html — Sleep Hours Logger
+  ══════════════════════════════════
+  Accepts decimal values like 7.5 (7 hours 30 min).
+  Stored as a float-string in localStorage, e.g. "7.5".
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sleep Hours – Health Logger</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Purple accent colour for this page -->
+  <style>
+    .big-input:focus { border-bottom-color: var(--purple); }
+    .save-btn        { background: var(--purple); }
+  </style>
+</head>
+<body>
+
+  <!-- ── Top App Bar ── -->
+  <div class="app-bar">
+    <button class="back-btn" onclick="history.back()" aria-label="Back">‹</button>
+    <h1>Sleep Hours</h1>
+  </div>
+
+  <div class="page">
+
+    <div class="screen-icon">😴</div>
+    <p class="screen-subtitle">How many hours did you sleep last night?</p>
+
+    <!-- ════════════════════════════
+         INPUT CARD
+         ════════════════════════════ -->
+    <div class="card">
+      <label class="input-label" for="sleep-input">Hours Slept</label>
+
+      <!--
+        inputmode="decimal"    — shows numeric keyboard with a decimal key
+        type="number"          — allows decimals (e.g. 7.5)
+        step="0.5"             — when using arrow keys, goes up/down by 0.5
+        min="0" max="24"       — realistic range
+
+        Pre-filled by loadSavedSleep() if the user logged before today.
+      -->
+      <input
+        id="sleep-input"
+        class="big-input"
+        type="number"
+        inputmode="decimal"
+        placeholder="e.g. 7.5"
+        step="0.5"
+        min="0"
+        max="24"
+        aria-label="Hours of sleep"
+      />
+    </div>
+
+    <!-- Recommendation reminder -->
+    <p class="goal-badge">🎯 Recommended: 7–9 hours</p>
+
+    <!-- Save button -->
+    <button class="save-btn" onclick="saveSleep()">SAVE</button>
+
+  </div><!-- end .page -->
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+  <script>
+    /*
+      saveSleep()
+      ────────────
+      Reads the decimal value from the input, validates it,
+      and saves to localStorage as a float.
+
+      Validation:
+        1. Must not be empty
+        2. Must be a valid number (parseFloat handles decimals)
+        3. Must be between 0 and 24 hours
+    */
+    function saveSleep() {
+      const input = document.getElementById('sleep-input');
+      const raw   = input.value.trim();
+
+      // ── Validation 1: must not be empty ──
+      if (raw === '') {
+        showToast('⚠️ Please enter your sleep hours!');
+        input.focus();
+        return;
+      }
+
+      // ── Convert to float ──
+      // parseFloat("7.5") → 7.5
+      // parseFloat("abc") → NaN
+      const hours = parseFloat(raw);
+
+      // ── Validation 2: must be a valid number ──
+      if (isNaN(hours)) {
+        showToast('⚠️ Please enter a valid number!');
+        input.focus();
+        return;
+      }
+
+      // ── Validation 3: realistic sleep range ──
+      if (hours < 0 || hours > 24) {
+        showToast('⚠️ Please enter between 0 and 24 hours!');
+        input.focus();
+        return;
+      }
+
+      // ── Save to localStorage ──
+      // saveData("sleep", 7.5) stores:
+      //   localStorage.setItem("sleep_2026-04-24", "7.5")
+      saveData('sleep', hours);
+
+      showToast('😴 Sleep hours saved!');
+
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1200);
+    }
+
+    /*
+      loadSavedSleep()
+      ─────────────────
+      Pre-fills the input with today's previously saved value.
+      toFixed(1) ensures we show "7.5" not "7.500000476837158"
+      (floating-point precision artifact).
+    */
+    function loadSavedSleep() {
+      const saved = loadData('sleep', 0);
+      if (saved > 0) {
+        // toFixed(1) → "7.5", "8.0", etc.
+        document.getElementById('sleep-input').value = saved.toFixed(1);
+      }
+    }
+
+    // Press Enter to save
+    document.getElementById('sleep-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') saveSleep();
+    });
+
+    // Load saved value on page open
+    loadSavedSleep();
+  </script>
+
+</body>
+</html>

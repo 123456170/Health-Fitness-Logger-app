@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!--
+  index.html — Home Screen
+  ════════════════════════
+  Shows today's date and a summary of all 3 logged metrics.
+  Three buttons navigate to the logger screens.
+
+  Data is read from localStorage via loadData() defined in app.js.
+  The summary refreshes every time this page loads (including when
+  the user comes back after saving on a logger screen).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Makes the page fill the phone screen properly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health &amp; Fitness Logger</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Top App Bar ── -->
+  <div class="app-bar">
+    <h1>🏃 Health &amp; Fitness Logger</h1>
+  </div>
+
+  <!-- ── Main Page Content ── -->
+  <div class="page">
+
+    <!-- Today's date heading -->
+    <div class="home-header">
+      <p class="date" id="date-label">Loading date…</p>
+    </div>
+
+    <!-- ════════════════════════════
+         TODAY'S SUMMARY CARD
+         Values are filled by loadSummary() below.
+         ════════════════════════════ -->
+    <div class="card">
+      <p class="section-title">Today's Summary</p>
+
+      <!-- Water row -->
+      <div class="summary-row">
+        <span class="summary-label">💧 Water Intake</span>
+        <!-- id="water-val" is targeted by loadSummary() -->
+        <span class="summary-value water" id="water-val">0 glasses</span>
+      </div>
+
+      <!-- Steps row -->
+      <div class="summary-row">
+        <span class="summary-label">👟 Daily Steps</span>
+        <span class="summary-value steps" id="steps-val">0 steps</span>
+      </div>
+
+      <!-- Sleep row -->
+      <div class="summary-row">
+        <span class="summary-label">😴 Sleep Hours</span>
+        <span class="summary-value sleep" id="sleep-val">0.0 hrs</span>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════
+         LOG BUTTONS
+         Each is an <a> tag linking to the corresponding page.
+         Using <a> means the browser handles navigation naturally.
+         ════════════════════════════ -->
+    <p class="section-title" style="margin-top:8px;">Log Your Activity</p>
+
+    <!-- Opens water.html -->
+    <a href="water.html" class="nav-btn water">
+      💧 Log Water Intake
+      <span class="arrow">›</span>
+    </a>
+
+    <!-- Opens steps.html -->
+    <a href="steps.html" class="nav-btn steps">
+      👟 Log Daily Steps
+      <span class="arrow">›</span>
+    </a>
+
+    <!-- Opens sleep.html -->
+    <a href="sleep.html" class="nav-btn sleep">
+      😴 Log Sleep Hours
+      <span class="arrow">›</span>
+    </a>
+
+  </div><!-- end .page -->
+
+  <!-- ── Toast notification element (hidden until showToast() is called) ── -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Load shared utilities first, then page-specific code -->
+  <script src="app.js"></script>
+  <script>
+    /*
+      loadSummary()
+      ─────────────
+      Reads today's 3 values from localStorage and puts them
+      into the correct <span> elements on this page.
+
+      This runs immediately when the page loads (see bottom of script).
+      Because it runs on every page load, the summary is always fresh
+      when the user returns from a logger screen.
+    */
+    function loadSummary() {
+      // Show today's readable date
+      document.getElementById('date-label').textContent = formatDate();
+
+      // ── Water ──
+      // loadData("water", 0) reads "water_2026-04-24" from localStorage.
+      // If nothing saved yet, returns the default: 0.
+      const water = loadData('water', 0);
+      document.getElementById('water-val').textContent = water + ' glasses';
+
+      // ── Steps ──
+      // toLocaleString() formats 5000 as "5,000" (with comma separators)
+      const steps = loadData('steps', 0);
+      document.getElementById('steps-val').textContent = steps.toLocaleString() + ' steps';
+
+      // ── Sleep ──
+      // toFixed(1) always shows 1 decimal place: 7.5 → "7.5", 8 → "8.0"
+      const sleep = loadData('sleep', 0);
+      document.getElementById('sleep-val').textContent = sleep.toFixed(1) + ' hrs';
+    }
+
+    // Run loadSummary() as soon as the page is ready
+    loadSummary();
+  </script>
+
+</body>
+</html>

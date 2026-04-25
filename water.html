@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!--
+  water.html — Water Intake Logger
+  ══════════════════════════════════
+  Displays a large counter with + and – buttons.
+  The count starts from whatever was saved today (or 0).
+  Tapping SAVE writes the count to localStorage and goes back home.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Intake – Health Logger</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Teal accent colour for this page's elements -->
+  <style>
+    .counter-number { color: var(--teal); }
+    .save-btn        { background: var(--teal); }
+  </style>
+</head>
+<body>
+
+  <!-- ── Top App Bar with back button ── -->
+  <div class="app-bar">
+    <!--
+      onclick="history.back()" goes to the previous page
+      (equivalent to Android's finish() / up-navigation)
+    -->
+    <button class="back-btn" onclick="history.back()" aria-label="Back">‹</button>
+    <h1>Water Intake</h1>
+  </div>
+
+  <div class="page">
+
+    <!-- Screen icon + subtitle -->
+    <div class="screen-icon">💧</div>
+    <p class="screen-subtitle">How many glasses did you drink today?</p>
+
+    <!-- ════════════════════════════
+         COUNTER CARD
+         ════════════════════════════ -->
+    <div class="card" style="text-align:center; padding: 28px 20px;">
+
+      <!-- Row: [ – ]  [NUMBER]  [ + ] -->
+      <div class="counter-row">
+
+        <!--
+          Minus button — calls decreaseCount() on click.
+          aria-label gives screen readers a text description.
+        -->
+        <button class="counter-btn minus"
+                onclick="decreaseCount()"
+                aria-label="Decrease">−</button>
+
+        <!-- The big number — updated by updateDisplay() -->
+        <div class="counter-number" id="count-display">0</div>
+
+        <!-- Plus button — calls increaseCount() on click -->
+        <button class="counter-btn plus"
+                onclick="increaseCount()"
+                aria-label="Increase">+</button>
+
+      </div>
+
+      <!-- Label below the counter -->
+      <p class="counter-label">glasses of water</p>
+    </div>
+
+    <!-- Daily goal reminder -->
+    <p class="goal-badge">🎯 Daily Goal: 8 glasses</p>
+
+    <!-- Save button -->
+    <button class="save-btn" onclick="saveWater()">SAVE</button>
+
+  </div><!-- end .page -->
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+  <script>
+    /*
+      waterCount — tracks the current glass count.
+      Starts at whatever was saved today (loaded on page start).
+    */
+    let waterCount = 0;
+
+    /*
+      updateDisplay()
+      ───────────────
+      Writes the current waterCount into the large <div> on screen.
+      Called after every + or – tap.
+    */
+    function updateDisplay() {
+      document.getElementById('count-display').textContent = waterCount;
+    }
+
+    /*
+      increaseCount() — adds one glass
+    */
+    function increaseCount() {
+      waterCount++;
+      updateDisplay();
+    }
+
+    /*
+      decreaseCount() — removes one glass, minimum 0
+      We never let the count go below 0 because negative glasses
+      don't make sense.
+    */
+    function decreaseCount() {
+      if (waterCount > 0) {
+        waterCount--;
+        updateDisplay();
+      }
+    }
+
+    /*
+      saveWater()
+      ────────────
+      Saves the current count to localStorage, shows a toast,
+      then navigates back to the home screen after a short delay.
+
+      localStorage equivalent of Android's:
+        editor.putInt("water_" + dateKey, waterCount);
+        editor.apply();
+    */
+    function saveWater() {
+      // saveData() is defined in app.js
+      // It stores:  localStorage.setItem("water_2026-04-24", "6")
+      saveData('water', waterCount);
+
+      showToast('💧 Water intake saved!');
+
+      // Wait 1.2 seconds so the user can read the toast, then go home
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1200);
+    }
+
+    // ── On page load: read today's saved value and show it ──
+    // This is equivalent to Android's loadSavedWaterCount() in onCreate()
+    waterCount = loadData('water', 0);   // default = 0 if nothing saved today
+    updateDisplay();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!--
+  steps.html — Daily Steps Logger
+  ══════════════════════════════════
+  A text input screen where the user types their step count for today.
+  On SAVE, the value is validated and stored in localStorage.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Steps – Health Logger</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Orange accent colour for this page -->
+  <style>
+    .big-input:focus { border-bottom-color: var(--orange); }
+    .save-btn        { background: var(--orange); }
+  </style>
+</head>
+<body>
+
+  <!-- ── Top App Bar ── -->
+  <div class="app-bar">
+    <button class="back-btn" onclick="history.back()" aria-label="Back">‹</button>
+    <h1>Daily Steps</h1>
+  </div>
+
+  <div class="page">
+
+    <div class="screen-icon">👟</div>
+    <p class="screen-subtitle">Enter your total steps walked today</p>
+
+    <!-- ════════════════════════════
+         INPUT CARD
+         ════════════════════════════ -->
+    <div class="card">
+      <label class="input-label" for="steps-input">Steps Count</label>
+
+      <!--
+        inputmode="numeric"  — shows the number keyboard on mobile
+        type="number"        — only allows numbers
+        min="0"              — no negative steps
+
+        The value is read by saveSteps() when the Save button is tapped.
+        It is pre-filled by loadSavedSteps() on page load.
+      -->
+      <input
+        id="steps-input"
+        class="big-input"
+        type="number"
+        inputmode="numeric"
+        placeholder="e.g. 5000"
+        min="0"
+        aria-label="Number of steps"
+      />
+    </div>
+
+    <!-- Goal reminder -->
+    <p class="goal-badge">🎯 Daily Goal: 10,000 steps</p>
+
+    <!-- Save button -->
+    <button class="save-btn" onclick="saveSteps()">SAVE</button>
+
+  </div><!-- end .page -->
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+  <script>
+    /*
+      saveSteps()
+      ────────────
+      Reads the text from the input, validates it, saves to localStorage.
+
+      Validation:
+        1. Must not be empty
+        2. Must be a whole number (no decimal point)
+        3. Must not be negative
+    */
+    function saveSteps() {
+      const input = document.getElementById('steps-input');
+      const raw   = input.value.trim();  // Remove any extra whitespace
+
+      // ── Validation 1: field must not be empty ──
+      if (raw === '') {
+        showToast('⚠️ Please enter your step count!');
+        input.focus();   // Bring cursor back to the field
+        return;          // Stop — don't save
+      }
+
+      // ── Convert string to integer ──
+      // parseInt("5000") → 5000
+      // parseInt("abc")  → NaN (Not a Number)
+      const steps = parseInt(raw, 10);
+
+      // ── Validation 2: must be a valid whole number ──
+      if (isNaN(steps)) {
+        showToast('⚠️ Please enter a valid whole number!');
+        input.focus();
+        return;
+      }
+
+      // ── Validation 3: must not be negative ──
+      if (steps < 0) {
+        showToast('⚠️ Steps cannot be negative!');
+        input.focus();
+        return;
+      }
+
+      // ── Save to localStorage ──
+      // saveData("steps", 5000) stores:
+      //   localStorage.setItem("steps_2026-04-24", "5000")
+      saveData('steps', steps);
+
+      showToast('👟 Steps saved!');
+
+      // Return to home screen after toast is visible
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1200);
+    }
+
+    /*
+      loadSavedSteps()
+      ─────────────────
+      Pre-fills the input with today's saved value so the user
+      can see (and update) what they entered before.
+    */
+    function loadSavedSteps() {
+      const saved = loadData('steps', 0);  // Returns 0 if nothing saved today
+      if (saved > 0) {
+        document.getElementById('steps-input').value = saved;
+      }
+    }
+
+    // Allow pressing Enter on keyboard to save (nice UX touch)
+    document.getElementById('steps-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') saveSteps();
+    });
+
+    // Load saved value when page opens
+    loadSavedSteps();
+  </script>
+
+</body>
+</html>

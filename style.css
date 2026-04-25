@@ -1,0 +1,274 @@
+/* ============================================================
+   style.css — Shared styles for all 4 pages
+   ============================================================ */
+
+/* ── Google Font import ── */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* ── CSS Variables (like Android colors.xml) ──
+   Change a colour here → it updates everywhere.        */
+:root {
+  --green:       #4CAF50;
+  --green-dark:  #388E3C;
+  --teal:        #00BCD4;   /* water  */
+  --orange:      #FF9800;   /* steps  */
+  --purple:      #9C27B0;   /* sleep  */
+  --bg:          #F0F4F8;
+  --white:       #ffffff;
+  --text:        #333333;
+  --text-muted:  #888888;
+  --text-hint:   #AAAAAA;
+  --divider:     #E0E0E0;
+  --radius:      14px;
+  --shadow:      0 4px 16px rgba(0,0,0,0.10);
+}
+
+/* ── Reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 32px;
+}
+
+/* ── Top app bar ── */
+.app-bar {
+  background: var(--green);
+  color: white;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.app-bar .back-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+.app-bar .back-btn:hover { background: rgba(255,255,255,0.2); }
+
+.app-bar h1 { font-size: 20px; font-weight: 600; flex: 1; }
+
+/* ── Page wrapper ── */
+.page { max-width: 480px; margin: 0 auto; padding: 20px 16px; }
+
+/* ── Card ── */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+/* ── Section title ── */
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 10px;
+}
+
+/* ── Summary card rows ── */
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.summary-row:last-child { border-bottom: none; }
+
+.summary-label { font-size: 15px; color: var(--text); }
+.summary-value { font-size: 15px; font-weight: 700; }
+.summary-value.water  { color: var(--teal);   }
+.summary-value.steps  { color: var(--orange); }
+.summary-value.sleep  { color: var(--purple); }
+
+/* ── Navigation buttons on home screen ── */
+.nav-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: var(--radius);
+  color: white;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  text-decoration: none;
+  transition: filter 0.2s, transform 0.1s;
+}
+.nav-btn:hover  { filter: brightness(1.08); }
+.nav-btn:active { transform: scale(0.98); }
+
+.nav-btn.water { background: var(--teal);   }
+.nav-btn.steps { background: var(--orange); }
+.nav-btn.sleep { background: var(--purple); }
+
+.nav-btn .arrow { margin-left: auto; opacity: 0.8; }
+
+/* ── Counter (water screen) ── */
+.counter-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 8px 0;
+}
+
+.counter-btn {
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 50%;
+  font-size: 30px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.2s, transform 0.1s;
+}
+.counter-btn:active { transform: scale(0.92); }
+.counter-btn.minus { background: #EF5350; }
+.counter-btn.plus  { background: var(--green); }
+
+.counter-number {
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 120px;
+  text-align: center;
+}
+
+.counter-label {
+  text-align: center;
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* ── Goal badge ── */
+.goal-badge {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-hint);
+  margin: 8px 0 20px;
+}
+
+/* ── Text input (steps & sleep screens) ── */
+.big-input {
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid var(--divider);
+  font-family: 'Poppins', sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+  background: transparent;
+  outline: none;
+  padding: 8px 0;
+  transition: border-color 0.2s;
+}
+.big-input:focus { border-bottom-color: var(--green); }
+.big-input::placeholder { color: #CCCCCC; }
+
+.input-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* ── Primary save button ── */
+.save-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: var(--radius);
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: filter 0.2s, transform 0.1s;
+}
+.save-btn:hover  { filter: brightness(1.08); }
+.save-btn:active { transform: scale(0.98); }
+
+/* ── Toast notification ── */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #323232;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  z-index: 100;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Header section on home screen ── */
+.home-header {
+  text-align: center;
+  padding: 24px 0 8px;
+}
+.home-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1.2;
+}
+.home-header .date {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* ── Screen title (logger screens) ── */
+.screen-icon {
+  font-size: 48px;
+  text-align: center;
+  margin: 20px 0 4px;
+}
+.screen-subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
